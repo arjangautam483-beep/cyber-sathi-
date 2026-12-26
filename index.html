@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Sathi (साइबर साथी) — Digital Safety & Cyber Security for Nepal</title>
+  <meta name="description" content="Cyber Sathi helps protect personal data, check scam links, fight fake news and cyberbullying, and prepare reports for Nepal Police Cyber Bureau." />
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #0d1b2e;
+      --panel-2: #12243d;
+      --border: #1e3a5f;
+      --text: #eaf4ff;
+      --muted: #93abc7;
+      --accent: #00d4b8;
+      --accent-2: #38bdf8;
+      --danger: #ff5c77;
+      --warn: #fbbf24;
+      --ok: #34d399;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: radial-gradient(circle at top right, #0e2a47 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: rgba(13, 27, 46, 0.95);
+      border-right: 1px solid var(--border);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 6px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      color: #041019;
+      font-weight: 800;
+      box-shadow: 0 0 20px rgba(0, 212, 184, 0.25);
+    }
+
+    .brand h1 { font-size: 18px; letter-spacing: 0.2px; }
+    .brand small { color: var(--muted); font-size: 12px; }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav button {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 11px 12px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.18s ease;
+    }
+
+    .nav button:hover {
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--text);
+    }
+
+    .nav button.active {
+      background: rgba(0, 212, 184, 0.14);
+      border-color: rgba(0, 212, 184, 0.4);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lang-toggle {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .lang-toggle button {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lang-toggle button.active {
+      background: var(--accent);
+      color: #041019;
+    }
+
+    .hotline {
+      background: rgba(255, 92, 119, 0.1);
+      border: 1px solid rgba(255, 92, 119, 0.35);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .hotline strong { color: #ff8ea1; display: block; margin-bottom: 2px; }
+
+    /* Main Content */
+    .main {
+      margin-left: 260px;
+      flex: 1;
+      padding: 28px 32px 48px;
+      max-width: 1120px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .header h2 { font-size: 24px; }
+    .header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    .status-pill {
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--ok);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tab { display: none; animation: fadeIn 0.2s ease; }
+    .tab.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 6px 0 4px;
+    }
+
+    .stat-label { color: var(--muted); font-size: 13px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 12px 0 6px;
+      font-weight: 600;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea { min-height: 95px; resize: vertical; }
+
+    .btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #041019;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: transform 0.12s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(255, 92, 119, 0.18);
+      color: #ff9aab;
+      border: 1px solid rgba(255, 92, 119, 0.4);
+    }
+
+    .result-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      font-size: 14px;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .result-box.show { display: block; }
+    .result-box.danger { border-color: var(--danger); background: rgba(255, 92, 119, 0.1); }
+    .result-box.warn { border-color: var(--warn); background: rgba(251, 191, 36, 0.1); }
+    .result-box.ok { border-color: var(--ok); background: rgba(52, 211, 153, 0.1); }
+
+    .checklist { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .check-item input { width: auto; accent-color: var(--accent); transform: scale(1.15); }
+
+    .list-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .report-output {
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+      line-height: 1.55;
+    }
+
+    .disclaimer {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px dashed var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 14px;
+      line-height: 1.5;
+    }
+
+    /* Mobile nav */
+    @media (max-width: 820px) {
+      .sidebar {
+        position: fixed;
+        inset: auto 0 0 0;
+        width: 100%;
+        flex-direction: row;
+        padding: 8px 10px;
+        border-right: none;
+        border-top: 1px solid var(--border);
+        overflow-x: auto;
+        align-items: center;
+      }
+      .brand, .sidebar-footer { display: none; }
+      .nav { flex-direction: row; width: 100%; justify-content: space-around; }
+      .nav button { padding: 8px 10px; font-size: 12px; flex-direction: column; gap: 3px; text-align: center; }
+      .main { margin-left: 0; padding: 18px 16px 86px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🛡</div>
+      <div>
+        <h1>Cyber Sathi</h1>
+        <small>साइबर साथी • Nepal</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="active" data-tab="dashboard"><span>📊</span><span data-i18n="nav_dash">Dashboard</span></button>
+      <button data-tab="scam"><span>🔍</span><span data-i18n="nav_scam">Scam Shield</span></button>
+      <button data-tab="privacy"><span>🔐</span><span data-i18n="nav_priv">Data Guard</span></button>
+      <button data-tab="truth"><span>🤝</span><span data-i18n="nav_truth">Truth & Support</span></button>
+      <button data-tab="report"><span>🚓</span><span data-i18n="nav_rep">Police Report</span></button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="lang-toggle">
+        <button id="langEn" class="active" onclick="setLang('en')">English</button>
+        <button id="langNe" onclick="setLang('ne')">नेपाली</button>
+      </div>
+      <div class="hotline">
+        <strong data-i18n="emerg_title">Emergency Helplines (Nepal)</strong>
+        Nepal Police: <b>100</b><br />
+        Cyber Bureau: <b>01-5319044</b><br />
+        Child Helpline: <b>1098</b>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="header">
+      <div>
+        <h2 data-i18n="app_title">Cyber Sathi — Your Digital Safety Companion</h2>
+        <p data-i18n="app_sub">Check scams, protect personal data, document cyberbullying, and prepare police complaints.</p>
+      </div>
+      <div class="status-pill" data-i18n="status_on">● Local Privacy Mode Active</div>
+    </div>
+
+    <!-- Dashboard -->
+    <section id="dashboard" class="tab active">
+      <div class="grid">
+        <div class="card">
+          <div class="stat-label" data-i18n="stat_score">Personal Safety Score</div>
+          <div class="stat-value" id="dashScore">0%</div>
+          <div class="stat-label" data-i18n="stat_score_sub">Based on Data Guard checklist</div>
+        </div>
+        <div class="card">
+          <div class="stat-label" data-i18n="stat_scans">Scam Checks Run</div>
+          <div class="stat-value" id="dashScans">0</div>
+          <div class="stat-label" data-i18n="stat_scans_sub">Links & messages analyzed</div>
+        </div>
+        <div class="card">
+          <div class="stat-label" data-i18n="stat_ev">Evidence Saved</div>
+          <div class="stat-value" id="dashEvidence">0</div>
+          <div class="stat-label" data-i18n="stat_ev_sub">Stored locally in your browser</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="dash_welcome">How Cyber Sathi Protects You</h3>
+        <p style="color:var(--muted); margin-top:8px; line-height:1.6; font-size:14px;" data-i18n="dash_desc">
+          Use <b>Scam Shield</b> to scan suspicious links or SMS/WhatsApp messages before clicking. Use <b>Data Guard</b> to check your passwords and account privacy. Use <b>Truth & Support</b> to record rumors, fake news, or cyberbullying incidents, and generate a ready-to-submit complaint in <b>Police Report</b>.
+        </p>
+        <div class="disclaimer" data-i18n="disclaimer_txt">
+          <strong>Privacy & Capability Note:</strong> All checks run privately inside your browser. A web page cannot silently block SMS/calls on your phone or automatically file official police complaints without your verification. Always report emergencies directly to <b>100</b> or the nearest Nepal Police office.
+        </div>
+      </div>
+    </section>
+
+    <!-- Scam Shield -->
+    <section id="scam" class="tab">
+      <div class="card">
+        <h3 data-i18n="scam_title">Scam Shield — Link & Message Scanner</h3>
+        <p style="color:var(--muted); font-size:14px; margin-top:6px;" data-i18n="scam_sub">
+          Paste any suspicious URL, SMS, WhatsApp, Viber, or Messenger text to check for common phishing and scam patterns.
+        </p>
+        <label for="scamInput" data-i18n="scam_label">Suspicious Link or Message</label>
+        <textarea id="scamInput" placeholder="e.g., Congratulations! You won Rs. 5,00,000. Send your OTP or click http://free-prize-nepal.xyz"></textarea>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" onclick="scanScam()" data-i18n="scam_btn">Analyze for Scam</button>
+          <button class="btn btn-secondary" onclick="loadSampleScam()" data-i18n="scam_sample">Try Sample Scam</button>
+        </div>
+        <div id="scamResult" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- Data Guard -->
+    <section id="privacy" class="tab">
+      <div class="card">
+        <h3 data-i18n="pw_title">Password Strength Checker</h3>
+        <p style="color:var(--muted); font-size:14px; margin-top:6px;" data-i18n="pw_sub">
+          Tested locally in your browser — never sent anywhere.
+        </p>
+        <label for="pwInput" data-i18n="pw_label">Test a Password</label>
+        <input id="pwInput" type="password" placeholder="Type a password to check..." oninput="checkPassword()" />
+        <div id="pwResult" class="result-box"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="chk_title">Personal Data Protection Checklist</h3>
+        <div class="checklist" id="privacyChecklist">
+          <label class="check-item"><input type="checkbox" onchange="updateScore()" /> <span data-i18n="c1">Turned on Two-Factor Authentication (2FA) on email, Facebook, and banking apps</span></label>
+          <label class="check-item"><input type="checkbox" onchange="updateScore()" /> <span data-i18n="c2">Never share OTP, PIN, or Citizenship/NID photos with strangers</span></label>
+          <label class="check-item"><input type="checkbox" onchange="updateScore()" /> <span data-i18n="c3">Set social media profiles (Facebook, TikTok, Instagram) to private/friends-only</span></label>
+          <label class="check-item"><input type="checkbox" onchange="updateScore()" /> <span data-i18n="c4">Using different, strong passwords for important accounts</span></label>
+          <label class="check-item"><input type="checkbox" onchange="updateScore()" /> <span data-i18n="c5">Reviewed app permissions on phone (Camera, Microphone, Contacts, SMS)</span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Truth & Support -->
+    <section id="truth" class="tab">
+      <div class="card">
+        <h3 data-i18n="truth_title">Fake News & Rumor Checker</h3>
+        <label for="rumorInput" data-i18n="rumor_label">Paste a viral message or headline</label>
+        <textarea id="rumorInput" placeholder="e.g., Forward to 20 groups immediately! Breaking secret news..."></textarea>
+        <button class="btn" onclick="checkRumor()" data-i18n="rumor_btn">Check Warning Signs</button>
+        <div id="rumorResult" class="result-box"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="ev_title">Cyberbullying & Harassment Evidence Locker</h3>
+        <p style="color:var(--muted); font-size:14px; margin-top:6px;" data-i18n="ev_sub">
+          Keep a private log of dates, platforms, and usernames so you have accurate details if you report it.
+        </p>
+        <label for="evPlatform">Platform / App</label>
+        <select id="evPlatform">
+          <option>Facebook / Messenger</option>
+          <option>TikTok</option>
+          <option>Instagram</option>
+          <option>WhatsApp / Viber</option>
+          <option>SMS / Phone Call</option>
+          <option>Other Website</option>
+        </select>
+        <label for="evUser">Suspect Username / Phone / Link</label>
+        <input id="evUser" placeholder="e.g., @fake_account or +977-98XXXXXXXX" />
+        <label for="evDesc">What happened?</label>
+        <textarea id="evDesc" placeholder="Describe the threat, rumor, fake account, or harassment..."></textarea>
+        <button class="btn" onclick="saveEvidence()" data-i18n="ev_btn">Save Evidence Locally</button>
+        <div id="evidenceList"></div>
+      </div>
+    </section>
+
+    <!-- Police Report -->
+    <section id="report" class="tab">
+      <div class="card">
+        <h3 data-i18n="rep_title">Nepal Police Cyber Bureau Complaint Generator</h3>
+        <p style="color:var(--muted); font-size:14px; margin-top:6px;" data-i18n="rep_sub">
+          Generate a clean complaint draft you can copy, print, or bring to your nearest Nepal Police office or Cyber Bureau.
+        </p>
+        <label for="repName">Your Full Name</label>
+        <input id="repName" placeholder="e.g., Sita Sharma" />
+
+        <label for="repContact">Your Phone / Email</label>
+        <input id="repContact" placeholder="e.g., 98XXXXXXXX" />
+
+        <label for="repProvince">Province</label>
+        <select id="repProvince">
+          <option>Koshi Province</option>
+          <option>Madhesh Province</option>
+          <option>Bagmati Province</option>
+          <option>Gandaki Province</option>
+          <option>Lumbini Province</option>
+          <option>Karnali Province</option>
+          <option>Sudurpashchim Province</option>
+        </select>
+
+        <label for="repType">Incident Type</label>
+        <select id="repType">
+          <option>Online Scam / Financial Fraud</option>
+          <option>Fake Profile / Impersonation</option>
+          <option>Cyberbullying / Harassment / Defamation</option>
+          <option>Blackmail / Sextortion</option>
+          <option>Fake News / Rumor Spreading</option>
+          <option>Hacked Account / Data Theft</option>
+        </select>
+
+        <label for="repDetails">Incident Details (Dates, Links, Account Names, Amount Lost)</label>
+        <textarea id="repDetails" placeholder="Write what happened clearly..."></textarea>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" onclick="generateReport()" data-i18n="rep_btn">Generate Complaint Draft</button>
+          <button class="btn btn-secondary" onclick="copyReport()" data-i18n="rep_copy">Copy Draft</button>
+        </div>
+
+        <div id="reportOutput" class="report-output" style="display:none;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Translations
+    const i18n = {
+      en: {
+        nav_dash: "Dashboard", nav_scam: "Scam Shield", nav_priv: "Data Guard",
+        nav_truth: "Truth & Support", nav_rep: "Police Report",
+        emerg_title: "Emergency Helplines (Nepal)",
+        app_title: "Cyber Sathi — Your Digital Safety Companion",
+        app_sub: "Check scams, protect personal data, document cyberbullying, and prepare police complaints.",
+        status_on: "● Local Privacy Mode Active",
+        stat_score: "Personal Safety Score", stat_score_sub: "Based on Data Guard checklist",
+        stat_scans: "Scam Checks Run", stat_scans_sub: "Links & messages analyzed",
+        stat_ev: "Evidence Saved", stat_ev_sub: "Stored locally in your browser",
+        dash_welcome: "How Cyber Sathi Protects You",
+        scam_title: "Scam Shield — Link & Message Scanner",
+        scam_sub: "Paste any suspicious URL, SMS, WhatsApp, Viber, or Messenger text to check for common phishing and scam patterns.",
+        scam_label: "Suspicious Link or Message", scam_btn: "Analyze for Scam", scam_sample: "Try Sample Scam",
+        pw_title: "Password Strength Checker", pw_sub: "Tested locally in your browser — never sent anywhere.",
+        pw_label: "Test a Password", chk_title: "Personal Data Protection Checklist",
+        truth_title: "Fake News & Rumor Checker", rumor_label: "Paste a viral message or headline", rumor_btn: "Check Warning Signs",
+        ev_title: "Cyberbullying & Harassment Evidence Locker",
+        ev_sub: "Keep a private log of dates, platforms, and usernames so you have accurate details if you report it.",
+        ev_btn: "Save Evidence Locally",
+        rep_title: "Nepal Police Cyber Bureau Complaint Generator",
+        rep_sub: "Generate a clean complaint draft you can copy, print, or bring to your nearest Nepal Police office or Cyber Bureau.",
+        rep_btn: "Generate Complaint Draft", rep_copy: "Copy Draft"
+      },
+      ne: {
+        nav_dash: "ड्यासबोर्ड", nav_scam: "स्क्याम शिल्ड", nav_priv: "डेटा सुरक्षा",
+        nav_truth: "सत्य र सहयोग", nav_rep: "प्रहरी उजुरी",
+        emerg_title: "आकस्मिक हेल्पलाइन (नेपाल)",
+        app_title: "साइबर साथी — तपाईंको डिजिटल सुरक्षा सहयोगी",
+        app_sub: "ठगी जाँच गर्नुहोस्, व्यक्तिगत डेटा जोगाउनुहोस् र साइबर उजुरी तयार पार्नुहोस्।",
+        status_on: "● गोपनीयता मोड सक्रिय",
+        stat_score: "व्यक्तिगत सुरक्षा स्कोर", stat_score_sub: "सुरक्षा सूचीको आधारमा",
+        stat_scans: "गरिएका स्क्याम जाँच", stat_scans_sub: "लिङ्क र सन्देश विश्लेषण",
+        stat_ev: "सुरक्षित प्रमाणहरू", stat_ev_sub: "तपाईंको ब्राउजरमा मात्र सुरक्षित",
+        dash_welcome: "साइबर साथीले कसरी मद्दत गर्छ",
+        scam_title: "स्क्याम शिल्ड — लिङ्क र सन्देश स्क्यानर",
+        scam_sub: "शंकास्पद लिङ्क, SMS, WhatsApp वा Viber सन्देश यहाँ पेस्ट गरी जाँच गर्नुहोस्।",
+        scam_label: "शंकास्पद लिङ्क वा सन्देश", scam_btn: "स्क्याम जाँच गर्नुहोस्", scam_sample: "उदाहरण हेर्नुहोस्",
+        pw_title: "पासवर्ड मजबुती जाँच", pw_sub: "तपाईंको ब्राउजरमै जाँच हुन्छ — कहीं पठाइँदैन।",
+        pw_label: "पासवर्ड टाइप गर्नुहोस्", chk_title: "व्यक्तिगत डेटा सुरक्षा सूची",
+        truth_title: "फेक न्युज र अफवाह जाँच", rumor_label: "भाइरल सन्देश वा शीर्षक पेस्ट गर्नुहोस्", rumor_btn: "चेतावनी संकेत जाँच्नुहोस्",
+        ev_title: "साइबर बुलिङ प्रमाण लकर",
+        ev_sub: "मिति, प्लेटफर्म र युजरनेम सुरक्षित राख्नुहोस् ताकि उजुरी गर्दा सजिलो होस्।",
+        ev_btn: "प्रमाण सुरक्षित गर्नुहोस्",
+        rep_title: "नेपाल प्रहरी साइबर ब्युरो उजुरी मस्यौदा",
+        rep_sub: "नजिकको प्रहरी कार्यालय वा साइबर ब्युरोमा बुझाउन मिल्ने उजुरी मस्यौदा तयार गर्नुहोस्।",
+        rep_btn: "उजुरी मस्यौदा बनाउनुहोस्", rep_copy: "कपी गर्नुहोस्"
+      }
+    };
+
+    function setLang(lang) {
+      document.getElementById('langEn').classList.toggle('active', lang === 'en');
+      document.getElementById('langNe').classList.toggle('active', lang === 'ne');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+    }
+
+    // Navigation
+    document.querySelectorAll('.nav button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    let scanCount = Number(localStorage.getItem('cs_scans') || 0);
+    let evidenceItems = JSON.parse(localStorage.getItem('cs_evidence') || '[]');
+
+    function updateDash() {
+      document.getElementById('dashScans').textContent = scanCount;
+      document.getElementById('dashEvidence').textContent = evidenceItems.length;
+    }
+
+    function updateScore() {
+      const checks = document.querySelectorAll('#privacyChecklist input');
+      const done = Array.from(checks).filter(c => c.checked).length;
+      const pct = Math.round((done / checks.length) * 100);
+      document.getElementById('dashScore').textContent = pct + '%';
+    }
+
+    // Scam Scanner
+    function loadSampleScam() {
+      document.getElementById('scamInput').value =
+        "URGENT! Congratulations you won Rs. 5,00,000 lottery! Click http://free-nepal-prize.xyz and send your OTP to claim now.";
+    }
+
+    function scanScam() {
+      const text = document.getElementById('scamInput').value.trim();
+      const box = document.getElementById('scamResult');
+      if (!text) return;
+
+      scanCount++;
+      localStorage.setItem('cs_scans', scanCount);
+      updateDash();
+
+      const low = text.toLowerCase();
+      const flags = [];
+      const rules = [
+        { re: /\b(otp|pin|password|cvv|bank detail)\b/, msg: "Asks for sensitive info (OTP / PIN / password)." },
+        { re: /\b(lottery|winner|won|prize|free money|claim now|rs\.?\s*\d{4,})\b/, msg: "Uses prize/lottery bait." },
+        { re: /\b(urgent|immediately|blocked|suspended|last chance|24 hours)\b/, msg: "Creates fake urgency or fear." },
+        { re: /http:\/\/|\.xyz|\.top|\.click|\.tk|\.ml|bit\.ly|tinyurl/, msg: "Contains an insecure or suspicious shortened/unusual link." }
+      ];
+
+      rules.forEach(r => { if (r.re.test(low)) flags.push(r.msg); });
+
+      box.className = 'result-box show ' + (flags.length >= 2 ? 'danger' : flags.length === 1 ? 'warn' : 'ok');
+      if (flags.length >= 2) {
+        box.innerHTML = `<strong>🚨 High Scam Risk (${flags.length} red flags)</strong><br>• ${flags.join('<br>• ')}<br><br><b>Action:</b> Do NOT click the link or reply. Block the sender, save a screenshot, and report to Nepal Police (100) or Cyber Bureau.`;
+      } else if (flags.length === 1) {
+        box.innerHTML = `<strong>⚠️ Be Careful (1 warning sign)</strong><br>• ${flags[0]}<br><br>Verify directly with the official organization before taking action.`;
+      } else {
+        box.innerHTML = `<strong>✅ No common scam patterns detected</strong><br>Still be cautious — never share OTPs, passwords, or money with strangers.`;
+      }
+    }
+
+    // Password Checker
+    function checkPassword() {
+      const pw = document.getElementById('pwInput').value;
+      const box = document.getElementById('pwResult');
+      if (!pw) { box.className = 'result-box'; return; }
+
+      let score = 0;
+      if (pw.length >= 8) score++;
+      if (pw.length >= 12) score++;
+      if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+      if (/\d/.test(pw)) score++;
+      if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+      if (score <= 2) {
+        box.className = 'result-box show danger';
+        box.innerHTML = "<strong>Weak password.</strong> Use at least 12 characters with uppercase, lowercase, numbers, and symbols.";
+      } else if (score <= 3) {
+        box.className = 'result-box show warn';
+        box.innerHTML = "<strong>Moderate password.</strong> Make it longer and add symbols or numbers for better safety.";
+      } else {
+        box.className = 'result-box show ok';
+        box.innerHTML = "<strong>Strong password!</strong> Good length and character variety.";
+      }
+    }
+
+    // Rumor Checker
+    function checkRumor() {
+      const text = document.getElementById('rumorInput').value.trim();
+      const box = document.getElementById('rumorResult');
+      if (!text) return;
+
+      const low = text.toLowerCase();
+      const flags = [];
+      if (/forward to|share this|send to \d+|viral/.test(low)) flags.push("Pressures you to forward or share immediately.");
+      if (/secret|they don't want you to know|100% real|breaking!!!|shocking/.test(low)) flags.push("Uses sensational or emotional language.");
+      if (/government announced|free recharge|free internet/.test(low)) flags.push("Makes viral claims — verify on official .gov.np or trusted news sites.");
+
+      box.className = 'result-box show ' + (flags.length > 0 ? 'warn' : 'ok');
+      box.innerHTML = flags.length > 0
+        ? `<strong>⚠️ Possible Rumor / Fake News</strong><br>• ${flags.join('<br>• ')}<br><br>Pause before sharing and verify with trusted news sources.`
+        : `<strong>ℹ️ No obvious viral rumor triggers found.</strong><br>Still confirm the source and date before sharing publicly.`;
+    }
+
+    // Evidence Locker
+    function renderEvidence() {
+      const container = document.getElementById('evidenceList');
+      container.innerHTML = evidenceItems.map((item, i) => `
+        <div class="list-item">
+          <div>
+            <strong>${item.platform}</strong> — <span>${item.user}</span><br />
+            <small style="color:var(--muted)">${item.date}</small><br />
+            ${item.desc}
+          </div>
+          <button class="btn btn-danger" style="margin:0;padding:6px 10px;font-size:12px;" onclick="deleteEvidence(${i})">Delete</button>
+        </div>
+      `).join('');
+      updateDash();
+    }
+
+    function saveEvidence() {
+      const platform = document.getElementById('evPlatform').value;
+      const user = document.getElementById('evUser').value.trim() || 'Unknown';
+      const desc = document.getElementById('evDesc').value.trim();
+      if (!desc) return;
+
+      evidenceItems.unshift({
+        platform,
+        user,
+        desc,
+        date: new Date().toLocaleString()
+      });
+      localStorage.setItem('cs_evidence', JSON.stringify(evidenceItems));
+      document.getElementById('evUser').value = '';
+      document.getElementById('evDesc').value = '';
+      renderEvidence();
+    }
+
+    function deleteEvidence(idx) {
+      evidenceItems.splice(idx, 1);
+      localStorage.setItem('cs_evidence', JSON.stringify(evidenceItems));
+      renderEvidence();
+    }
+
+    // Complaint Generator
+    function generateReport() {
+      const name = document.getElementById('repName').value.trim() || '[Your Full Name]';
+      const contact = document.getElementById('repContact').value.trim() || '[Your Phone/Email]';
+      const province = document.getElementById('repProvince').value;
+      const type = document.getElementById('repType').value;
+      const details = document.getElementById('repDetails').value.trim() || '[Describe the incident clearly]';
+      const today = new Date().toLocaleDateString();
+
+      const draft = `To:
+Cyber Bureau, Nepal Police / Nearest District Police Office (${province})
+
+Date: ${today}
+Subject: Complaint regarding ${type}
+
+Respected Sir/Madam,
+
+I, ${name} (Contact: ${contact}), residing in ${province}, Nepal, would like to formally report an incident of ${type}.
+
+Incident Details:
+${details}
+
+I have preserved relevant screenshots, links, and evidence (saved items: ${evidenceItems.length}). I kindly request you to investigate this matter and take appropriate legal action as per the Electronic Transactions Act of Nepal.
+
+Thank you.
+
+Sincerely,
+${name}
+${contact}`;
+
+      const out = document.getElementById('reportOutput');
+      out.textContent = draft;
+      out.style.display = 'block';
+    }
+
+    function copyReport() {
+      const out = document.getElementById('reportOutput');
+      if (out.style.display === 'none') generateReport();
+      navigator.clipboard.writeText(out.textContent);
+      alert('Complaint draft copied to clipboard!');
+    }
+
+    renderEvidence();
+    updateScore();
+  </script>
+</body>
+</html>
